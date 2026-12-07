@@ -29,7 +29,7 @@ class ViewerLayout(object):
     '''
     # NB widget height / width are still partly hardcoded, but not arbitrary except for Spacers
 
-    def __init__(self, plots, widgets, vi_widgets, with_vi_widgets=True):
+    def __init__(self, plots, widgets, vi_widgets, with_vi_widgets=True, report_panel=None):
         '''
         plots : :class:`ViewerPlots`
         widgets : :class:`ViewerWidgets`
@@ -171,6 +171,9 @@ class ViewerLayout(object):
                       sizing_mode='fixed', width=200, height=400),
             bl.Spacer(width=20),
         )
+
+        if report_panel is not None:
+            row_of_plots.children.append(report_panel)
 
         if bokeh.__version__.startswith('2'):
             pass # do not set row_of_plots.sizing_mode for bokeh 2.x

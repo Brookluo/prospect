@@ -19,7 +19,7 @@ import desispec.spectra
 from desispec.io.util import healpix_subdirectory
 from desiutil.log import get_logger
 
-from ..viewer import plotspectra
+from ..viewer import plotspectra, load_vinsi_reports
 from ..utilities import (create_targetdb, create_subsetdb, match_catalog_to_spectra, match_rrdetails_to_spectra, file_or_gz,
                         file_or_gz_exists, load_spectra_zcat_from_targets, metadata_selection, get_subset_label, frames2spectra)
 
@@ -70,7 +70,8 @@ def _parse():
     parser.add_argument('--outputdir', '-o', help='Directory where output html pages are writen', type=str)
     parser.add_argument('--nspec_per_page', help='Number of spectra in each html page', type=int, default=50)
     parser.add_argument('--with_thumbnail_only_pages', help='Create independent html pages with a thumbnail gallery, in addition to the main prospect pages. These additional pages are much faster to download than the main pages.', action='store_true')
-    parser.add_argument('--mask_type', help='Targeting mask type', type=str, default='DESI_TARGET')
+    parser.add_argument('--mask_type', help='Targeting mask type, or none for spectra without targeting bits',
+                        type=lambda name: None if name.lower() == 'none' else name, default='DESI_TARGET')
     parser.add_argument('--template_dir', help='Redrock template directory', type=str, default=None)
     parser.add_argument('--std_template_file', help='''File containing "standard templates" to display in viewer.
                 Format: N templates in a single fits file, containing N tables (HDU 1 to N) exclusively.
@@ -90,6 +91,8 @@ def _parse():
     parser.add_argument('--no_noise', dest='with_noise', help='Do not display noise vectors associated to spectra', action='store_false')
     parser.add_argument('--no_other_model', dest='with_other_model', help="""Do not display the 'other model' curve""", action='store_false')
     parser.add_argument('--no_thumb_tab', dest='with_thumb_tab', help='Do not include a tab with spectra thumbnails', action='store_false')
+    parser.add_argument('--forma_reports', dest='vinsi_reports', help=argparse.SUPPRESS)
+    parser.add_argument('--vinsi_reports', help='VINSI vi_report.json, target directory, or run directory matched by DESI TARGETID')
     parser.add_argument('--no_vi_widgets', dest='with_vi_widgets', help='Do not include widgets used to enter VI information', action='store_false')
     parser.add_argument('--no_coaddcam', dest='with_coaddcam', help='Do not include camera-coaddition (DESI only)', action='store_false')
     parser.add_argument('--vi_countdown', help='Countdown widget (in minutes)', type=int, default=-1)
@@ -292,6 +295,9 @@ def main():
             if vars(args)[the_arg] is not None:
                 raise ValueError('Argument(s) not allowed with --targets/--target_list: '+the_arg)
 
+    if args.mask_type is None and args.targeting_mask is not None:
+        raise ValueError('--targeting_mask requires a targeting mask type')
+
     #- Parameters provided as is to viewer.plotspectra:
     viewer_params = {
         'html_dir': args.outputdir,
@@ -309,6 +315,7 @@ def main():
         'with_other_model': args.with_other_model,
         'with_thumb_tab': args.with_thumb_tab,
         'with_vi_widgets': args.with_vi_widgets,
+        'vinsi_reports': load_vinsi_reports(args.vinsi_reports) if args.vinsi_reports else None,
         'with_coaddcam': args.with_coaddcam,
         'zmax_slider': args.zmax_slider
     }

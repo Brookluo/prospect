@@ -370,6 +370,8 @@ class ViewerCDS(object):
             if survey == 'SDSS':
                 mag = spectra.meta['plugmap']['MAG'][:, i]
             else :
+                if 'FLUX_'+bandname not in spectra.fibermap.keys():
+                    continue
                 mag = np.zeros(nspec)
                 flux = spectra.fibermap['FLUX_'+bandname]
                 extinction = np.ones(len(flux))

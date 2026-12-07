@@ -1,0 +1,22 @@
+<style>
+vinsi-feedback { display: block; color: #20333a; line-height: 1.45; overflow-wrap: anywhere; }
+vinsi-feedback form { box-sizing: border-box; padding: 0 .5rem .5rem; }
+vinsi-feedback details { border-bottom: 1px solid #c9d3d5; }
+vinsi-feedback summary { cursor: pointer; padding: .55rem 0; font-weight: 600; }
+vinsi-feedback .review-state { color: #35665d; font-weight: normal; margin-left: .5rem; }
+vinsi-feedback .body { padding: 0 0 .6rem .65rem; border-left: 2px solid #a6c5c4; }
+vinsi-feedback p { margin: .4rem 0; }
+vinsi-feedback .muted { color: #4d6067; }
+vinsi-feedback label { display: block; margin: .7rem 0; font-weight: 600; }
+vinsi-feedback :is(input, textarea, select) {
+    box-sizing: border-box; display: block; width: 100%; margin-top: .2rem; padding: .35rem;
+    border: 1px solid #899a9e; border-radius: 3px; background: white; color: #20333a; font: inherit; font-weight: normal;
+}
+vinsi-feedback textarea { resize: vertical; }
+vinsi-feedback button { cursor: pointer; padding: .4rem .7rem; border: 1px solid #426569;
+    border-radius: 3px; color: #254b4e; background: white; font: inherit; }
+vinsi-feedback [data-export] { color: white; background: #205f60; }
+vinsi-feedback button:disabled { opacity: .6; cursor: default; }
+vinsi-feedback :focus-visible { outline: 2px solid #006b85; outline-offset: 2px; }
+</style>
+<vinsi-feedback data-picker="{picker}">{form}</vinsi-feedback>

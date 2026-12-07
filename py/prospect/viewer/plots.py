@@ -232,7 +232,7 @@ class ViewerPlots(object):
 
         self.fig.legend.click_policy = 'hide'    #- or 'mute'
 
-    def create_zoomfig(self, viewer_cds, with_noise=True, with_coaddcam=True):
+    def create_zoomfig(self, viewer_cds, with_noise=True, with_coaddcam=True, pinned_feature=None):
         #-----
         #- Zoom figure around mouse hover of main plot
         tooltips_zoomfig = [("wave","$x"),("flux","$y")]
@@ -262,8 +262,9 @@ class ViewerPlots(object):
 
         #- Callback to update zoom window x-range
         self.zoom_callback = CustomJS(
-            args=dict(zoomfig=self.zoomfig,fig=self.fig),
+            args=dict(zoomfig=self.zoomfig, pinned_feature=pinned_feature),
             code="""
+                if (pinned_feature != null && pinned_feature.visible) return;
                 zoomfig.x_range.start = cb_obj.x - 100;
                 zoomfig.x_range.end = cb_obj.x + 100;
             """)

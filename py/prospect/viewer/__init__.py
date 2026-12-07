@@ -20,6 +20,7 @@ import os
 import numpy as np
 from numpy.ma.core import MaskedConstant
 import bokeh.plotting as bk
+from bokeh.models import Span
 
 _specutils_imported = True
 try:
@@ -51,6 +52,7 @@ except ImportError:
 
 from ..utilities import frames2spectra, create_zcat_from_redrock_cat, load_redrock_templates
 from .cds import ViewerCDS
+from .forma import forma_panel, load_forma_reports, load_vinsi_reports
 from .plots import ViewerPlots
 from .widgets import ViewerWidgets
 from .vi_widgets import ViewerVIWidgets
@@ -143,7 +145,7 @@ def plotspectra(spectra, zcatalog=None, redrock_cat=None, notebook=False,
                 model_from_zcat=True, model=None, with_other_model=True,
                 num_approx_fits=None, with_full_2ndfit=True,
                 template_dir=None, archetype_fit=False, archetypes_dir=None,
-                std_template_file=None, zmax_slider=5.0):
+                std_template_file=None, zmax_slider=5.0, vinsi_reports=None, *, forma_reports=None):
     '''Main prospect routine. From a set of spectra, creates a bokeh document
     used for VI, to be displayed as an HTML page or within a Jupyter notebook.
 
@@ -213,7 +215,15 @@ def plotspectra(spectra, zcatalog=None, redrock_cat=None, notebook=False,
         File containing standard templates to display in viewer.
     zmax_slider : :class:`float`, optional
         Maximum range of the redshift slider widget.
+    vinsi_reports : path-like or dict, optional
+        VINSI vi_report.json, per-target directory, run directory, or the output
+        of load_vinsi_reports(). Reports are matched by exact DESI TARGETID.
     '''
+
+    if forma_reports is not None:
+        if vinsi_reports is not None:
+            raise TypeError('Pass only one report source')
+        vinsi_reports = forma_reports
 
     #- Check input spectra.
     #- Set masked bins to NaN for compatibility with bokeh.
@@ -336,8 +346,16 @@ def plotspectra(spectra, zcatalog=None, redrock_cat=None, notebook=False,
     viewer_plots = ViewerPlots(colors=colors)
     viewer_plots.create_mainfig(spectra, title, viewer_cds, survey,
                                 with_noise=with_noise, with_coaddcam=with_coaddcam)
-    viewer_plots.create_zoomfig(viewer_cds,
-                                with_noise=with_noise, with_coaddcam=with_coaddcam)
+    marker = None
+    if vinsi_reports is not None:
+        if survey != 'DESI':
+            raise ValueError('VINSI reports require DESI TARGETIDs')
+        if not isinstance(vinsi_reports, dict):
+            vinsi_reports = load_vinsi_reports(vinsi_reports)
+        marker = Span(dimension='height', line_color='#00665d', level='overlay',
+                      line_width=2, visible=False, name='vinsi_marker')
+    viewer_plots.create_zoomfig(viewer_cds, with_noise=with_noise,
+                                with_coaddcam=with_coaddcam, pinned_feature=marker)
     if with_imaging :
         viewer_plots.create_imfig(spectra)
 
@@ -401,8 +419,12 @@ def plotspectra(spectra, zcatalog=None, redrock_cat=None, notebook=False,
     #-----
     #- Bokeh layout and output
 
+    report_panel = None
+    if marker is not None:
+        report_panel = forma_panel(vinsi_reports, viewer_cds.cds_metadata.data['TARGETID'],
+                                   viewer_plots, viewer_widgets, marker, with_vi_widgets=with_vi_widgets)
     bokeh_layout = ViewerLayout(viewer_plots, viewer_widgets, viewer_vi_widgets,
-                              with_vi_widgets=with_vi_widgets)
+                              with_vi_widgets=with_vi_widgets, report_panel=report_panel)
     if with_thumb_tab:
         bokeh_layout.add_thumb_tab(spectra, viewer_plots, viewer_widgets, nspec)
 

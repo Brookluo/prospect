@@ -69,6 +69,36 @@ Usage within Jupyter notebooks: see example notebooks in `doc/nb`.
 
 Creating standalone HTML pages: see example scripts in `bin/example_prospect_pages.sh`
 
+To show VINSI’s feature measurements and final assessment next to the spectrum,
+pass a VINSI run directory (one target subdirectory per spectrum), a target
+directory, or one version 1 ``vi_report.json``. For example::
+
+    prospect_pages --spectra_files coadd.fits --vinsi_reports vinsi-results/ --outputdir pages/
+
+The Python viewer accepts the same input through ``plotspectra(..., vinsi_reports=...)``.
+Prospect embeds the report for each matching DESI TARGETID when generating the page.
+Select a cited feature or choose any detection in observed wavelength order to
+mark the main plot and pin the zoom panel. Select **Follow pointer** to resume
+hover zoom. Expand **Full final report** to read the accompanying ``final_report.md``
+when present. For spectra with no targeting or imaging metadata, use
+``--mask_type none --no_imaging``.
+
+In the VINSI panel, open **Inspector feedback** to review up to three features.
+The viewer follows the report's citation order (shared hypotheses first) and
+fills any remaining slots by CWT signal-to-noise, breaking ties by wavelength.
+**Locate on spectrum** pins the same detection on the spectrum and zoom plot.
+Expand **Reasoning** to flag an unsupported inference. Under **Final answer**,
+assess classification and redshift independently and enter corrections if known.
+The missed-evidence field accepts additional features, artifacts, or intervals.
+
+Enter your initials before reviewing on a shared browser. Switching initials
+restores that inspector's draft for the exact target and report. Blank initials
+use a shared anonymous draft. **Download feedback (JSON)** exports the current
+target's review, including the original measurement IDs and SHA-256 of
+``vi_report.json``. Unanswered fields are null. Return this file to the study
+organizer to collect the review. The standard **Download VI** action continues
+to export Prospect's visual-inspection CSV.
+
 -----
 
 :Eric Armengaud: Saclay - CEA

@@ -268,10 +268,10 @@ class ViewerVIWidgets(object):
                         code = recover_vi_code )
         self.recover_vi_button.js_on_event('button_click', self.recover_vi_callback)
 
-        #- Clear all auto-saved VI
-        self.clear_vi_button = Button(label="Clear all auto-saved VI", button_type="default")
-        self.clear_vi_callback = CustomJS( args = dict(), code = """
-            localStorage.clear()
+        #- Other pages and inspector feedback have independent drafts.
+        self.clear_vi_button = Button(label="Clear this page's VI draft", button_type="default")
+        self.clear_vi_callback = CustomJS( args = dict(title=self.title), code = """
+            localStorage.removeItem(title)
             """ )
         self.clear_vi_button.js_on_event('button_click', self.clear_vi_callback)
 
