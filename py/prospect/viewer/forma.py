@@ -134,11 +134,12 @@ def _panel_data(report, full_text, digest):
         summary = {'pending': 'Interpretation pending.', 'no_features': 'No features detected.',
                    'unavailable': 'Final assessment unavailable.'}[status]
         answer = summary
+    form, meta = review_form(report, digest, rows, key, features, claims, reasons, answer)
     return dict(features=rows, key=key, summary='<h4>VINSI conclusion</h4>' + summary,
-                feedback=review_form(report, digest, rows, key, features, claims, reasons, answer))
+                feedback=form, feedback_meta=meta)
 
 
-def forma_panel(reports, targetids, plots, widgets, marker, with_vi_widgets=True):
+def forma_panel(reports, targetids, plots, widgets, marker, with_vi_widgets=True, scanner=None):
     """Bind feature selection to the live spectrum index and Prospect wavelength frame."""
     missing = dict(features=[], key=[], summary='No VINSI report for this target.')
     page_reports = [reports.get(target, missing) for target in targetids]
@@ -164,7 +165,9 @@ def forma_panel(reports, targetids, plots, widgets, marker, with_vi_widgets=True
                        sizing_mode='stretch_width', name='vinsi_feedback')
         tabs = [TabPanel(title='Report', child=content), TabPanel(title='Inspector feedback', child=feedback)]
         content = Tabs(tabs=tabs, sizing_mode='stretch_width')
-        content.js_on_change('active', CustomJS(args=dict(picker=picker), code=get_resources('js')['vinsi_feedback.js']))
+        js = get_resources('js')
+        content.js_on_change('active', CustomJS(args=dict(picker=picker, scanner=scanner),
+                             code=js['vinsi_drafts.js'] + js['vinsi_feedback.js']))
     panel = column(Div(text='<h3 style="margin:0">VINSI report</h3>'), content, width=320, name='vinsi_report')
     zoom_mark = Span(dimension='height', line_color=marker.line_color, line_dash='dashed', visible=False)
     band = BoxAnnotation(fill_color=marker.line_color, fill_alpha=0.12, line_alpha=0, visible=False)

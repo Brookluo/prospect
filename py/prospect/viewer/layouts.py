@@ -105,7 +105,7 @@ class ViewerLayout(object):
                     bl.column(vi_widgets.vi_name_input, width=200),
                     bl.column(vi_widgets.vi_filename_input, width=300)
                 ),
-                bl.column(vi_widgets.save_vi_button, width=100),
+                bl.column(vi_widgets.save_vi_button, width=200),
                 bl.column(vi_widgets.vi_table),
                 bl.row(
                     bl.column(vi_widgets.recover_vi_button, width=150),

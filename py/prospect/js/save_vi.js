@@ -3,7 +3,7 @@
 // Requires to include functions in: CSVtoArray.js
 
 // Create a string variable containing VI records in CSV format.
-function vi_to_csv(output_file_fields, cds_data, for_localStorage, localStorage_key) {
+function vi_to_csv(output_file_fields, cds_data, for_localStorage, localStorage_key, feedback) {
     // output_file_fields: VI fields to be stored (from the list defined in prospect.utilities)
     // cds_data: data from Bokeh CDS containing VI informations
     //    must contain at least "VI_quality_flag", "VI_comment", "VI_issue_flag"
@@ -21,6 +21,7 @@ function vi_to_csv(output_file_fields, cds_data, for_localStorage, localStorage_
     if (for_localStorage == false) {
         var header = []
         for (var j=0; j<nb_fields; j++) header.push(output_file_fields[j][0])
+        if (feedback) header.push(...feedback.columns)
         array_to_store.push(header)
     }
 
@@ -40,7 +41,9 @@ function vi_to_csv(output_file_fields, cds_data, for_localStorage, localStorage_
     for (var i_spec=0; i_spec<nspec; i_spec++) {
         //  Record only information if a VI quality was assigned
         //    or some VI comment/issue/z was given:
-        if ( (cds_data['VI_quality_flag'][i_spec] != "-1") ||
+        const review = feedback?.rows[i_spec]
+        if ( review || (cds_data['VI_spectype']?.[i_spec] || "").trim() != "" ||
+            (cds_data['VI_quality_flag'][i_spec] != "-1") ||
             (cds_data['VI_comment'][i_spec].trim() != "") ||
             (cds_data['VI_issue_flag'][i_spec].trim() != "") ||
             (cds_data['VI_z'][i_spec].trim() != "") ) {
@@ -53,13 +56,14 @@ function vi_to_csv(output_file_fields, cds_data, for_localStorage, localStorage_
                 if (output_file_fields[j][1] == "Z") entry = entry.toFixed(4)
                 if (output_file_fields[j][1] == "DELTACHI2") entry = entry.toFixed(1)
                 if ( typeof(entry) != "string" ) entry = entry.toString()
-                entry = entry.replace(/"/g, '""')
-                entry = entry.replace(/,/g, '","')
-                if (for_localStorage == false) {
-                    if (entry==" ") entry = ""
+                if (for_localStorage) {
+                    entry = entry.replace(/"/g, '""').replace(/,/g, '","')
+                } else if (entry == " ") {
+                    entry = ""
                 }
                 row.push(entry)
             }
+            if (feedback) row.push(...feedback.columns.map(name => review?.[name] ?? ""))
             var i_rec = -1
             if (localStorage_key !== undefined) {
                 var i_rec = -1
@@ -77,11 +81,19 @@ function vi_to_csv(output_file_fields, cds_data, for_localStorage, localStorage_
 
     var csv_to_store = ''
     for (var j=0; j<array_to_store.length; j++) {
-        var row = (array_to_store[j]).join(',')
+        var cells = array_to_store[j]
+        if (!for_localStorage) cells = cells.map(csv_cell)
+        var row = cells.join(',')
         csv_to_store += ( row.concat("\n") )
     }
 
     return csv_to_store
+}
+
+// Quote the whole CSV cell, preserving commas, quotes and multiline notes.
+function csv_cell(value) {
+    const text = String(value)
+    return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text
 }
 
 // Store VI information to localStorage
@@ -96,9 +108,9 @@ function autosave_vi_localStorage(output_file_fields, cds_data, localStorage_key
 }
 
 // Store VI information to VI csv file
-function download_vi_file(output_file_fields, cds_data, output_file) {
+function download_vi_file(output_file_fields, cds_data, output_file, feedback) {
     var for_localStorage = false
-    var csv_to_store = vi_to_csv(output_file_fields, cds_data, for_localStorage)
+    var csv_to_store = vi_to_csv(output_file_fields, cds_data, for_localStorage, undefined, feedback)
     var blob = new window.Blob([csv_to_store], {type: 'text/csv'})
     saveAs(blob, output_file)
 }

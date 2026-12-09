@@ -241,18 +241,23 @@ class ViewerVIWidgets(object):
         vi_guideline_txt += "<h4>Comments:</h4><p>100 characters max, avoid commas (automatically replaced by semi-columns), ASCII only.</p>"
         self.vi_guideline_div = Div(text=vi_guideline_txt)
 
-    def add_vi_storage(self, viewer_cds, widgets):
+    def add_vi_storage(self, viewer_cds, widgets, vinsi_reports=None):
         #- Save VI info to CSV file
         self.save_vi_button = Button(label="Download VI", button_type="success")
         save_vi_code = self.js_files["FileSaver.js"] + self.js_files["CSVtoArray.js"] + self.js_files["save_vi.js"]
-        save_vi_code += """
-            download_vi_file(output_file_fields, cds_metadata.data, vi_filename_input.value)
-            """
-        self.save_vi_callback = CustomJS(
-            args = dict(cds_metadata = viewer_cds.cds_metadata,
-                        output_file_fields = self.output_file_fields,
-                        vi_filename_input = self.vi_filename_input),
-                        code=save_vi_code )
+        args = dict(cds_metadata=viewer_cds.cds_metadata, output_file_fields=self.output_file_fields,
+                    vi_filename_input=self.vi_filename_input)
+        if vinsi_reports is None:
+            save_vi_code += "\ndownload_vi_file(output_file_fields, cds_metadata.data, vi_filename_input.value)"
+        else:
+            self.save_vi_button.label = "Download VI + feedback"
+            self.vi_name_input.title = "Inspector initials (VI and feedback):"
+            args['scanner'] = self.vi_name_input
+            # Only reports for this page can contribute drafts to its CSV.
+            targets = viewer_cds.cds_metadata.data['TARGETID']
+            args['review_meta'] = [vinsi_reports.get(t, {}).get('feedback_meta') for t in targets]
+            save_vi_code += self.js_files['vinsi_drafts.js'] + self.js_files['vinsi_csv.js']
+        self.save_vi_callback = CustomJS(args=args, code=save_vi_code)
         self.save_vi_button.js_on_event('button_click', self.save_vi_callback)
 
         #- Recover auto-saved VI data in browser

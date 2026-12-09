@@ -407,7 +407,7 @@ def plotspectra(spectra, zcatalog=None, redrock_cat=None, notebook=False,
     viewer_vi_widgets.add_vi_quality(viewer_cds, viewer_widgets)
     viewer_vi_widgets.add_vi_scanner(viewer_cds)
     viewer_vi_widgets.add_guidelines()
-    viewer_vi_widgets.add_vi_storage(viewer_cds, viewer_widgets)
+    viewer_vi_widgets.add_vi_storage(viewer_cds, viewer_widgets, vinsi_reports=vinsi_reports)
     viewer_vi_widgets.add_vi_table(viewer_cds)
 
     if (vi_countdown > 0) :
@@ -422,7 +422,8 @@ def plotspectra(spectra, zcatalog=None, redrock_cat=None, notebook=False,
     report_panel = None
     if marker is not None:
         report_panel = forma_panel(vinsi_reports, viewer_cds.cds_metadata.data['TARGETID'],
-                                   viewer_plots, viewer_widgets, marker, with_vi_widgets=with_vi_widgets)
+                                   viewer_plots, viewer_widgets, marker, with_vi_widgets=with_vi_widgets,
+                                   scanner=viewer_vi_widgets.vi_name_input)
     bokeh_layout = ViewerLayout(viewer_plots, viewer_widgets, viewer_vi_widgets,
                               with_vi_widgets=with_vi_widgets, report_panel=report_panel)
     if with_thumb_tab:

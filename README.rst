@@ -91,13 +91,15 @@ Expand **Reasoning** to flag an unsupported inference. Under **Final answer**,
 assess classification and redshift independently and enter corrections if known.
 The missed-evidence field accepts additional features, artifacts, or intervals.
 
-Enter your initials before reviewing on a shared browser. Switching initials
-restores that inspector's draft for the exact target and report. Blank initials
-use a shared anonymous draft. **Download feedback (JSON)** exports the current
-target's review, including the original measurement IDs and SHA-256 of
-``vi_report.json``. Unanswered fields are null. Return this file to the study
-organizer to collect the review. The standard **Download VI** action continues
-to export Prospect's visual-inspection CSV.
+Enter your initials once in **Inspector initials (VI and feedback)** beside the
+VI filename. Use the same initials to reopen feedback drafts for the same
+target and report in this browser. Blank initials use anonymous feedback drafts.
+Use **Download VI + feedback** once after reviewing the spectra on a page.
+The CSV includes one row for each spectrum with VI results, report feedback,
+or both. The standard VI columns come first. The VINSI columns carry the
+feedback, feature measurement IDs, and SHA-256 of the original report.
+Unanswered feedback fields are empty. After reopening the page, use
+**Recover auto-saved VI** to restore the standard VI entries before exporting.
 
 -----
 

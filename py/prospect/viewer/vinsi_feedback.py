@@ -83,8 +83,7 @@ def review_form(report, digest, rows, cited_indices, features, claims, reasons, 
     info = escape(json.dumps(meta, ensure_ascii=False), quote=True)
     return (f'<form data-meta="{info}" autocomplete="off"><p class="muted">Target {meta["targetid"]}'
             ' · Review any item.</p>'
-            '<label>Inspector initials (optional)<input name="inspector" maxlength="48"></label>'
-            '<p class="muted">Change initials to switch drafts.</p>' + ''.join(sections)
+            '<p class="muted">Use the Inspector initials field beside the VI filename. '
+            'Download VI + feedback exports all reviewed sources on this page.</p>' + ''.join(sections)
             + _note('missed_evidence', 'What evidence was missed? Include the observed wavelength if known.')
-            + '<button type="button" data-export disabled>Download feedback (JSON)</button>'
-            '<p class="muted" role="status">Drafts stay in this browser.</p></form>')
+            + '<p class="muted" role="status">Drafts stay in this browser.</p></form>'), meta
